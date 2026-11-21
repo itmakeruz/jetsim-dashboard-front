@@ -22,6 +22,9 @@ function TariffsTbody({ datas, onEdit, className, onDelete }) {
             className="flex items-center line-clamp-2! overflow-ellipsis"
           >
             {item.name_ru || item.name_en || "Название не указано"}
+            {item.hide_site && (
+              <span className="ml-2 text-xs text-amber-700">Скрыт на сайте</span>
+            )}
           </span>
           <div className="flex items-center">
             <UniversalBtn

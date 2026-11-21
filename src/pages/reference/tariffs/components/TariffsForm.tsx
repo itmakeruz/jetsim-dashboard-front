@@ -126,6 +126,11 @@ export default function TariffsForm({
   // Field konfiguratsiyasi
   const fields = [
     {
+      label: "Скрыть на сайте (доступен для B2B)",
+      name: "hide_site",
+      typeElement: "checkbox",
+    },
+    {
       label: "Название (RU)",
       name: "name_ru",
       typeElement: "input",

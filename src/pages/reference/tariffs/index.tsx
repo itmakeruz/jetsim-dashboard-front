@@ -40,6 +40,7 @@ function Tariffs() {
     cashback_percent: 0,
     status: "ACTIVE",
     is_popular: false,
+    hide_site: false,
     is_4g: false,
     is_5g: false,
     is_global: false,
@@ -135,6 +136,7 @@ function Tariffs() {
       cashback_percent: 0,
       status: "ACTIVE",
       is_popular: false,
+      hide_site: false,
       is_4g: false,
       is_5g: false,
       is_global: false,
@@ -166,6 +168,7 @@ function Tariffs() {
       cashback_percent: Number(formData.cashback_percent),
       status: formData.status,
       is_popular: formData.is_popular,
+      hide_site: formData.hide_site ?? false,
       is_4g: formData.is_4g,
       is_5g: formData.is_5g,
       is_global: formData.is_global,
@@ -302,11 +305,12 @@ function Tariffs() {
                       item.regions?.map((region: any) => region.id) || [],
                     region_group_id:
                       item.region_group_id || item.region_group?.id || null,
-                    partner_id: item.partner?.id || null,
+                    partner_id: item.partner_id ?? item.partner?.id ?? null,
                     type: item.tariff_type?.id || item.type || null,
                     is_global: item.is_global || false,
                     is_local: item.is_local || false,
                     is_regional: item.is_regional || false,
+                    hide_site: item.hide_site ?? false,
                   });
                   setModalType("edit");
                   setIsShow(true);
