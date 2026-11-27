@@ -16,6 +16,10 @@ const queryClient = new QueryClient({
   },
 });
 
+window.addEventListener('session-token', ((event: CustomEvent<string | null>) => {
+  if (!event.detail) queryClient.clear();
+}) as EventListener);
+
 function App() {
   return (
     <QueryClientProvider client={queryClient}>

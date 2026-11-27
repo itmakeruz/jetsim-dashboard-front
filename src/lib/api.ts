@@ -20,7 +20,7 @@ export const reportsAPI = {
 // Auth API - Exact match from api-data.json
 export const authAPI = {
   login: (data) => axios.post("/auth/login", data),
-  logout: () => axios.post("/logout"),
+  logout: () => axios.post("/auth/logout"),
   getProfile: () => axios.get("/auth/me-staff"),
 };
 

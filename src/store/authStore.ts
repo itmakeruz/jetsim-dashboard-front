@@ -1,3 +1,4 @@
+import { tokenMemory, getSessionIdentity } from "../security/browser";
 import { create } from "zustand";
 import { authAPI } from "../lib/api";
 
@@ -34,7 +35,7 @@ interface AuthStore {
 
 // --- Store ---
 export const useAuthStore = create<AuthStore>((set, get) => ({
-  token: localStorage.getItem("token") || null,
+  token: tokenMemory.getItem("token") || null,
   user: null,
   isLoading: false,
 
@@ -43,7 +44,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
     try {
       const response = await authAPI.login(credentials);
       const { access_token } = response.data.data;
-      localStorage.setItem("token", access_token);
+      tokenMemory.setItem("token", access_token);
       set({ token: access_token });
 
       return { success: response.data.success, message: response.data.message };
@@ -59,13 +60,15 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
 
   logout: async () => {
     set({ token: null, user: null });
-    localStorage.removeItem("token");
+    tokenMemory.removeItem("token");
   },
 
   getProfile: async () => {
+    const identity = getSessionIdentity();
     set({ isLoading: true });
     try {
       const response = await authAPI.getProfile();
+      if (identity !== getSessionIdentity()) return { success: false, message: "Account changed" } as any;
       const user = response.data.data as User;
       set({
         user: user,
@@ -77,6 +80,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
         message: response.data.message,
       };
     } catch (error: any) {
+      if (identity !== getSessionIdentity()) return { success: false, message: "Account changed" } as any;
       set({ isLoading: false });
       return {
         success: error.response?.data?.success,
@@ -86,7 +90,11 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   },
 
   setToken: (token) => {
-    localStorage.setItem("token", token);
+    tokenMemory.setItem("token", token);
     set({ token });
   },
 }));
+
+window.addEventListener('session-token', ((event: CustomEvent<string | null>) => {
+  useAuthStore.setState(event.detail ? { token: event.detail } : { token: null, user: null, isLoading: false });
+}) as EventListener);

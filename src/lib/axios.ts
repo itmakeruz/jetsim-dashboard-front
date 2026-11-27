@@ -1,11 +1,15 @@
+import { secureHttp } from "../security/browser";
+import { tokenMemory } from "../security/browser";
 import axios from "axios";
 
 const instance = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL, // .env dan oladi
 });
 
+secureHttp(instance);
+
 instance.interceptors.request.use((config) => {
-  const token = localStorage.getItem("token");
+  const token = tokenMemory.getItem("token");
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
