@@ -206,7 +206,7 @@ export default function TariffsForm({
       type: "number",
     },
     {
-      label: "Цена прихода",
+      label: "Цена прихода, $",
       name: "price_arrival",
       typeElement: "input",
       type: "number",

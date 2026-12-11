@@ -48,7 +48,7 @@ function TariffsTbody({ datas, onEdit, className, onDelete }) {
             {item.quantity_internet.toLocaleString() || 0} GB
           </span>
           <span className="flex items-center">
-            {formatNumber(+item.price_arrival || 0)} ₽
+            {formatNumber(+item.price_arrival || 0)} $
           </span>
           <span className="flex items-center">
             {formatNumber(+item.price_sell || 0)} ₽
