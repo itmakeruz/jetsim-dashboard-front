@@ -170,13 +170,15 @@ export const referenceAPI = {
   getRegionById: (id) => axios.get(`/region/${id}`),
 
   // Tariffs
-  getTariffs: (search: string | null, page: number = 1) => {
+  getTariffs: (search: string | null, page: number = 1, withoutHidden = false) => {
     const params: {
       search?: string | null;
       page?: number;
+      hide_site?: "false";
     } = {};
 
     if (search) params.search = search;
+    if (withoutHidden) params.hide_site = "false";
     if (page > 1) params.page = page;
     return axios.get("/tariff/admin", { params });
   },

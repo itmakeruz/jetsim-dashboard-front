@@ -18,6 +18,9 @@ import { tariffsTableHeadItems } from "@/constants/tableHeadNames";
 import TariffsTbody from "./components/TariffsTbody";
 import TariffsForm from "./components/TariffsForm";
 import Loader from "@/components/Loader";
+import { Checkbox } from "@/components/ui/checkbox";
+
+const WITHOUT_HIDDEN_KEY = "tariffs-without-hidden";
 
 function Tariffs() {
   const queryClient = useQueryClient();
@@ -54,16 +57,21 @@ function Tariffs() {
   const [searchValue, setSearchValue] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
 
+  const [withoutHidden, setWithoutHidden] = useState(
+    () => localStorage.getItem(WITHOUT_HIDDEN_KEY) === "1"
+  );
+
   const isEditMode = modalType === "edit";
   const currentPage = parseInt(searchParams.get("page")) || 1;
 
   // Fetch tariffs with TanStack Query
   const { data: response, isLoading } = useQuery({
-    queryKey: ["tariffs", currentPage, debouncedSearch],
+    queryKey: ["tariffs", currentPage, debouncedSearch, withoutHidden],
     queryFn: () =>
-      referenceAPI.getTariffs(debouncedSearch || null, currentPage),
-    staleTime: Infinity,
-    refetchOnWindowFocus: false,
+      referenceAPI.getTariffs(debouncedSearch || null, currentPage, withoutHidden),
+    // тарифы загружают и из партнёрки, поэтому список не должен жить в кэше бессрочно
+    staleTime: 0,
+    refetchOnWindowFocus: true,
   });
 
   const datas = response?.data?.data || [];
@@ -224,10 +232,20 @@ function Tariffs() {
   // Update URL when debounced search changes
   useEffect(() => {
     const params = new URLSearchParams(searchParams);
+    // новый поисковый запрос начинается с первой страницы
+    if (debouncedSearch !== (params.get("search") ?? "")) params.delete("page");
     if (debouncedSearch) params.set("search", debouncedSearch);
     else params.delete("search");
     setSearchParams(params, { replace: true });
   }, [debouncedSearch]);
+
+  const toggleWithoutHidden = (checked: boolean) => {
+    setWithoutHidden(checked);
+    localStorage.setItem(WITHOUT_HIDDEN_KEY, checked ? "1" : "0");
+    const params = new URLSearchParams(searchParams);
+    params.delete("page");
+    setSearchParams(params, { replace: true });
+  };
 
   return (
     <div className="flex flex-col gap-4 h-full">
@@ -257,6 +275,15 @@ function Tariffs() {
             onChange={(e) => setSearchValue(e.target.value)}
           />
         </div>
+
+        <label className="flex items-center gap-2 shrink-0 text-sm cursor-pointer select-none">
+          <Checkbox
+            checked={withoutHidden}
+            className=""
+            onCheckedChange={(checked) => toggleWithoutHidden(checked === true)}
+          />
+          Не показывать скрытые с сайта
+        </label>
       </div>
 
       {isShow && (
